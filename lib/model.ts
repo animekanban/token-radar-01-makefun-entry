@@ -168,7 +168,7 @@ export class SnapshotError extends Error {
   }
 }
 
-const DAY_MS = 86_400_000;
+const DAY_MS = 86_400_000; // one day in milliseconds
 
 /** A finite number, else `fallback`. */
 function numOr(value: unknown, fallback: number): number {
@@ -185,13 +185,13 @@ export function ageDays(asOf: string, listedAt: string | null): number | null {
 }
 
 /** DefiLlama's version-marker rule: a name ending in a release is a pool of another protocol. */
-const VERSION_MARK = /\s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$/;
+const VERSION_MARK = /\s(V\d+(\.\d+)?|v\d+(\.\d+)?|\d+\.\d+)$/; // trailing V1, v2, 1.2 and the like
 
 /** A name carrying a whole word wrapped, staked or staking is a wrapped or staked product. */
-const WRAP_WORD = /\bwrapped\b|\bstaked\b|\bstaking\b/i;
+const WRAP_WORD = /\bwrapped\b|\bstaked\b|\bstaking\b/i; // whole words only
 
 /** Exchange names: a protocol beginning with one is an exchange's own product. */
-const EXCHANGE_NAME = /^(binance|coinbase|bybit|kraken|bitget|okx|bitfinex|gemini)\b/i;
+const EXCHANGE_NAME = /^(binance|coinbase|bybit|kraken|bitget|okx|bitfinex|gemini)\b/i; // leading exchange name
 
 /** Categories the watchlist rule excludes from a pre-token ranking, applied only as a transparent filter.
  * The same rule the house used for the watchlist: a bridge, a liquid staking or restaking product, a

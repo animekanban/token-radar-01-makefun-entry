@@ -53,7 +53,7 @@ function copyDir(src: string, dest: string): string[] {
 const inputOpt = flag('input', '/input');
 const snapshotPath = inputOpt.endsWith('.json') ? inputOpt : join(inputOpt, 'snapshot.json');
 if (!existsSync(snapshotPath)) {
-  process.stderr.write(`token radar: no snapshot at ${snapshotPath}: pass --input <snapshot.json|directory> or mount the sealed /input\n`);
+  process.stderr.write(`token radar: no snapshot found at ${snapshotPath}: pass --input <snapshot.json|directory> or mount the sealed /input\n`);
   process.exit(2);
 }
 const outDir = flag('output', process.env.MAKEFUN_OUTPUT_DIR ?? '/output');
@@ -62,7 +62,7 @@ const snapshot = parseSnapshot(readFileSync(snapshotPath, 'utf8'));
 const { board, radar } = buildRadar(snapshot);
 const problem = boardIssue(board, snapshot);
 if (problem !== null) {
-  process.stderr.write(`token radar: the model wrote a board the gate refuses: ${problem}\n`);
+  process.stderr.write(`token radar: the model produced a board the gate refuses: ${problem}\n`);
   process.exit(1);
 }
 
@@ -73,12 +73,12 @@ writeFileSync(join(outDir, 'data.js'), dataScript(radar));
 copyDir(join(root, 'dashboard'), join(outDir, 'dashboard'));
 const images = copyDir(join(root, 'screenshots'), join(outDir, 'screenshots'));
 if (images.length < 3) {
-  process.stderr.write(`token radar: screenshots/ holds ${images.length} image${images.length === 1 ? '' : 's'}: hand in 3, the board, a detail view and a filtered view\n`);
+  process.stderr.write(`token radar: screenshots/ holds only ${images.length} image${images.length === 1 ? '' : 's'}: hand in 3, the board, a detail view and a filtered view\n`);
   process.exit(1);
 }
 for (const shot of images) {
   if (!SHOT_NAME.test(shot)) {
-    process.stderr.write(`token radar: screenshots/${shot}: a name is letters, digits and . _ -, 1 to 128 characters\n`);
+    process.stderr.write(`token radar: screenshots/${shot}: names use letters, digits and . _ -, 1 to 128 characters\n`);
     process.exit(1);
   }
 }
@@ -87,6 +87,6 @@ for (const shot of images) {
 writeFileSync(join(outDir, 'dossier.json'), buildDossier(outDir, { text_max_bytes: TEXT_LIMIT, screenshots: SHOT_LIMITS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
 
 process.stdout.write(
-  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
-    `token radar: wrote ${join(outDir, 'board.json')}, ${join(outDir, 'data.js')}, ${join(outDir, 'dashboard')} (3 files), ${join(outDir, 'screenshots')} (${images.length} images) and ${join(outDir, 'dossier.json')}\n`,
+  `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows ranked (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
+    `token radar: emitted ${join(outDir, 'board.json')}, ${join(outDir, 'data.js')}, ${join(outDir, 'dashboard')} (3 files), ${join(outDir, 'screenshots')} (${images.length} images) and ${join(outDir, 'dossier.json')}\n`,
 );

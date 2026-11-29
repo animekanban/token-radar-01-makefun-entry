@@ -166,7 +166,7 @@
       makeEl('div', { class: 'brand' }, makeEl('span', { class: 'mark' }), makeEl('span', { class: 'brand-name', text: 'Token Radar' })),
       makeEl('div', { class: 'top-meta' },
         makeEl('span', { text: 'Snapshot ' + DATA.as_of }),
-        makeEl('span', { text: 'DefiLlama protocol index' }),
+        makeEl('span', { text: 'DefiLlama protocol list' }),
         makeEl('span', { text: DATA.model_version + ' model' })
       )
     );
@@ -176,23 +176,23 @@
     return makeEl('section', { class: 'lede' },
       makeEl('div', null,
         makeEl('h1', { text: DATA.watchlist_size + ' watchlist protocols, ranked by implied value' }),
-        makeEl('p', { text: 'The watchlist is the floor: every protocol with at least $' + Math.round(DATA.floor_usd / 1e6) + 'M of TVL and no token on record. The early radar adds ' + DATA.early_size + ' pre-token protocols below that floor. Implied value is a model, not a promise.' })
+        makeEl('p', { text: 'The watchlist is the floor: every protocol with at least $' + Math.round(DATA.floor_usd / 1e6) + 'M of TVL and no token on record. The early radar adds ' + DATA.early_size + ' pre-token protocols under that floor. Implied value is a model, not a promise.' })
       ),
       makeEl('div', { class: 'facts' },
-        makeEl('div', { class: 'fact' }, makeEl('span', { text: 'Watchlist covered' }), makeEl('b', { text: DATA.watchlist_size + ' / ' + DATA.watchlist_size })),
-        makeEl('div', { class: 'fact' }, makeEl('span', { text: 'Pre-token rows scored' }), makeEl('b', { text: String(DATA.board_size) })),
-        makeEl('div', { class: 'fact' }, makeEl('span', { text: 'Early rows below the floor' }), makeEl('b', { text: String(DATA.early_size) })),
-        makeEl('div', { class: 'fact' }, makeEl('span', { text: 'Live-token protocols set aside' }), makeEl('b', { text: String(DATA.live_size) }))
+        makeEl('div', { class: 'fact' }, makeEl('span', { text: 'Watchlist coverage' }), makeEl('b', { text: DATA.watchlist_size + ' / ' + DATA.watchlist_size })),
+        makeEl('div', { class: 'fact' }, makeEl('span', { text: 'Pre-token rows ranked' }), makeEl('b', { text: String(DATA.board_size) })),
+        makeEl('div', { class: 'fact' }, makeEl('span', { text: 'Early rows under the floor' }), makeEl('b', { text: String(DATA.early_size) })),
+        makeEl('div', { class: 'fact' }, makeEl('span', { text: 'Live-token protocols aside' }), makeEl('b', { text: String(DATA.live_size) }))
       )
     );
   }
 
   function filterBar() {
     var categories = Array.from(new Set(DATA.rows.map(function (r) { return r.category || 'Other'; }))).sort();
-    var search = makeEl('input', { type: 'search', id: 'q', placeholder: 'Search name, category or chain', value: state.q, 'aria-label': 'Search the board' });
+    var search = makeEl('input', { type: 'search', id: 'q', placeholder: 'Search by name, category or chain', value: state.q, 'aria-label': 'Search the board' });
     search.addEventListener('input', function () { state.q = search.value; saveHash(); draw(); });
     var select = makeEl('select', { id: 'category', 'aria-label': 'Filter by category' },
-      makeEl('option', { value: 'all', text: 'All categories' }),
+      makeEl('option', { value: 'all', text: 'Every category' }),
       categories.map(function (c) { return makeEl('option', { value: c, text: c, selected: c === state.category ? 'selected' : null }); })
     );
     select.addEventListener('change', function () { state.category = select.value; saveHash(); draw(); });
@@ -201,7 +201,7 @@
     return makeEl('div', { class: 'controls' },
       makeEl('div', { class: 'field' }, makeEl('label', { for: 'q', text: 'Search' }), search),
       makeEl('div', { class: 'field' }, makeEl('label', { for: 'category', text: 'Category' }), select),
-      makeEl('div', { class: 'field' }, makeEl('span', { class: 'sub', text: 'Token status' }), makeEl('div', { class: 'tabs' }, pre, live)),
+      makeEl('div', { class: 'field' }, makeEl('span', { class: 'sub', text: 'Token state' }), makeEl('div', { class: 'tabs' }, pre, live)),
       makeEl('span', { class: 'count', text: state.tab === 'pre-token' ? filteredRows().length + ' rows shown' : DATA.live.length + ' live-token protocols' })
     );
   }
@@ -219,9 +219,9 @@
     var list = orderedRows(filteredRows());
     if (list.length === 0) {
       return makeEl('div', { class: 'panel' }, makeEl('div', { class: 'empty' },
-        makeEl('h2', { text: 'No protocol matches that filter' }),
-        makeEl('p', { text: 'Clear the search or pick another category to see the board again.' }),
-        makeEl('button', { class: 'button primary', type: 'button', text: 'Clear filters', onclick: function () { state.q = ''; state.category = 'all'; saveHash(); draw(); } })
+        makeEl('h2', { text: 'No protocol fits that filter' }),
+        makeEl('p', { text: 'Clear the search or choose another category to bring the board back.' }),
+        makeEl('button', { class: 'button primary', type: 'button', text: 'Reset filters', onclick: function () { state.q = ''; state.category = 'all'; saveHash(); draw(); } })
       ));
     }
     var max = list[0].implied_value_usd || 1;
@@ -254,7 +254,7 @@
     return makeEl('div', { class: 'panel' },
       makeEl('div', { class: 'table-wrap' },
         makeEl('table', null,
-          makeEl('caption', { class: 'sub', text: 'Pre-token protocols, strongest implied value first. Select a row for its model and farm plan.' }),
+          makeEl('caption', { class: 'sub', text: 'Pre-token protocols, strongest implied value first. Pick a row for its model and farm plan.' }),
           makeEl('thead', null, makeEl('tr', null,
             sortButton('implied', 'Rank'),
             sortButton('name', 'Protocol'),
@@ -285,7 +285,7 @@
     return makeEl('div', { class: 'panel' },
       makeEl('div', { class: 'table-wrap' },
         makeEl('table', null,
-          makeEl('caption', { class: 'sub', text: 'Token live: these protocols already trade, so their market cap is a fact, not a model. They are set aside from the pre-token ranking.' }),
+          makeEl('caption', { class: 'sub', text: 'Token live: these protocols already trade, so their market cap is a fact, not a model. They sit outside the pre-token ranking.' }),
           makeEl('thead', null, makeEl('tr', null, makeEl('th', { scope: 'col', text: 'Status' }), makeEl('th', { scope: 'col', text: 'Protocol' }), makeEl('th', { scope: 'col', text: 'TVL' }), makeEl('th', { scope: 'col', text: '7d' }), makeEl('th', { scope: 'col', text: 'Market cap' }), makeEl('th', { scope: 'col', text: 'Token' }))),
           tbody
         )
@@ -296,12 +296,12 @@
   function modelNote() {
     var m = DATA.model;
     return makeEl('section', { class: 'panel model' },
-      makeEl('h2', { text: 'How implied value is computed' }),
-      makeEl('p', { class: 'sub', text: 'Every row is scored by one function of the snapshot figures. No protocol name is special-cased, and no row is hand-picked.' }),
+      makeEl('h2', { text: 'How the implied value is worked out' }),
+      makeEl('p', { class: 'sub', text: 'One function of the snapshot figures scores every row. No protocol name is special-cased, and no row is hand-picked.' }),
       makeEl('div', { class: 'formula' },
         'implied = round(tvl_usd x ' + m.token_ratio + ' x (tvl_usd / ' + m.reference_tvl_usd + ') ^ ' + (m.tvl_alpha - 1) + ' x growth x maturity x chain breadth)'
       ),
-      makeEl('p', { class: 'sub', text: 'TVL, seven-day growth, chain count and listing age come from the snapshot. A token is valued at ' + Math.round(m.token_ratio * 100) + '% of TVL at the reference scale, with diminishing returns above it, so TVL leads the ranking without deciding it alone. Growth is clamped to the model bounds and a falling protocol is penalised twice as hard as a rising one is rewarded; missing growth uses a neutral zero; missing age uses ' + m.unknown_age_days + ' days. The early radar keeps pre-token protocols below the watchlist floor, and live-token protocols are set aside with their market caps shown.' })
+      makeEl('p', { class: 'sub', text: 'TVL, seven-day growth, chain count and listing age come from the snapshot. A token is valued at ' + Math.round(m.token_ratio * 100) + '% of TVL at the reference scale, with diminishing returns above it, so TVL leads the ranking without deciding it on its own. Growth is clamped to the model bounds and a falling protocol is penalised twice as hard as a rising one is rewarded; missing growth counts as a neutral zero; missing age counts as ' + m.unknown_age_days + ' days. The early radar keeps pre-token protocols under the watchlist floor, and live-token protocols are set aside with their market caps shown.' })
     );
   }
 
@@ -327,11 +327,11 @@
       makeEl('h3', { text: 'Implied value' }),
       makeEl('div', { class: 'equation' },
         makeEl('div', null, makeEl('span', { text: 'TVL' }), makeEl('b', { class: 'num', text: formatUsd(row.tvl_usd) })),
-        makeEl('div', null, makeEl('span', { text: 'Seven-day growth' }), makeEl('b', { class: 'num', text: formatPct(row.change_7d) })),
-        makeEl('div', null, makeEl('span', { text: 'Age with no token' }), makeEl('b', { class: 'num', text: formatAge(row.age_days) })),
-        makeEl('div', null, makeEl('span', { text: 'Growth multiplier' }), makeEl('b', { class: 'num', text: String(row.growth_multiplier) })),
-        makeEl('div', null, makeEl('span', { text: 'Maturity multiplier' }), makeEl('b', { class: 'num', text: String(row.maturity_multiplier) })),
-        makeEl('div', null, makeEl('span', { text: 'Chain breadth multiplier' }), makeEl('b', { class: 'num', text: String(row.chain_multiplier) })),
+        makeEl('div', null, makeEl('span', { text: 'Growth over seven days' }), makeEl('b', { class: 'num', text: formatPct(row.change_7d) })),
+        makeEl('div', null, makeEl('span', { text: 'Age without a token' }), makeEl('b', { class: 'num', text: formatAge(row.age_days) })),
+        makeEl('div', null, makeEl('span', { text: 'Growth factor' }), makeEl('b', { class: 'num', text: String(row.growth_multiplier) })),
+        makeEl('div', null, makeEl('span', { text: 'Maturity factor' }), makeEl('b', { class: 'num', text: String(row.maturity_multiplier) })),
+        makeEl('div', null, makeEl('span', { text: 'Chain-breadth factor' }), makeEl('b', { class: 'num', text: String(row.chain_multiplier) })),
         makeEl('div', null, makeEl('span', { text: 'Implied value' }), makeEl('b', { class: 'num', text: formatUsd(row.implied_value_usd) }))
       ),
       makeEl('p', { class: 'sub', text: 'Model ' + DATA.model_version + ': the same function scores every protocol. The page recomputes this row as ' + formatUsd(recomputeImplied(row, DATA.model)) + (recomputeImplied(row, DATA.model) === row.implied_value_usd ? ', the same number board.json carries.' : ', which differs from the board: the data would be stale.') + ' This is an estimate, not a price.' })
