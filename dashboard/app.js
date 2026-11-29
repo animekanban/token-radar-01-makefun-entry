@@ -83,21 +83,21 @@
   function actionText(p, capital, chain) {
     var c = (p.category || '').toLowerCase();
     var name = p.name;
-    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Supply $' + capital + ' of USDC to ' + name + ' on ' + chain + ' and keep the position open.';
-    if (c.indexOf('dex') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('leveraged farm') >= 0 || c.indexOf('liquidity manager') >= 0 || c.indexOf('farm') >= 0) return 'Provide $' + capital + ' of liquidity to ' + name + "'s main pool on " + chain + ' and keep the position open.';
-    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0) return "Stake $" + capital + " of the chain's staking asset through " + name + ' and keep the receipt.';
-    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0 || c.indexOf('option') >= 0 || c.indexOf('basis trading') >= 0) return 'Deposit $' + capital + ' of USDC as margin on ' + name + ' and open one small hedge.';
-    if (c.indexOf('prediction') >= 0) return 'Fund $' + capital + ' and place one market position on ' + name + '.';
-    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('index') >= 0) return 'Deposit $' + capital + ' into a ' + name + ' vault on ' + chain + ' and keep the shares.';
-    if (c.indexOf('stable') >= 0) return 'Mint or deposit $' + capital + ' of the stable asset through ' + name + ' on ' + chain + '.';
-    if (c.indexOf('rwa') >= 0) return "Mint $" + capital + " of the protocol's yield asset on " + chain + ' and hold it.';
-    if (c.indexOf('insurance') >= 0) return 'Buy $' + capital + ' of cover from ' + name + ' on ' + chain + ' and keep the policy.';
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Put $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and leave the position open.';
+    if (c.indexOf('dex') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('leveraged farm') >= 0 || c.indexOf('liquidity manager') >= 0 || c.indexOf('farm') >= 0) return 'Add $' + capital + ' of liquidity to ' + name + "'s main pool on " + chain + ' and leave the position open.';
+    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0) return "Stake $" + capital + " of the chain's staking asset with " + name + ' and hold the receipt.';
+    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0 || c.indexOf('option') >= 0 || c.indexOf('basis trading') >= 0) return 'Place $' + capital + ' of USDC as margin on ' + name + ' and open one small hedge.';
+    if (c.indexOf('prediction') >= 0) return 'Commit $' + capital + ' and open one market position on ' + name + '.';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('index') >= 0) return 'Put $' + capital + ' into a ' + name + ' vault on ' + chain + ' and hold the shares.';
+    if (c.indexOf('stable') >= 0) return 'Mint or hold $' + capital + ' of the stable asset via ' + name + ' on ' + chain + '.';
+    if (c.indexOf('rwa') >= 0) return "Mint $" + capital + " of the protocol's yield asset on " + chain + ' and keep holding it.';
+    if (c.indexOf('insurance') >= 0) return 'Purchase $' + capital + ' of cover through ' + name + ' on ' + chain + ' and keep the policy.';
     if (c.indexOf('btc') >= 0 || c.indexOf('bitcoin') >= 0) return 'Hold $' + capital + ' of wrapped or restaked BTC through ' + name + ' on ' + chain + ' and keep the receipt.';
-    if (c.indexOf('marketplace') >= 0 || c.indexOf('otc') >= 0) return 'List or match $' + capital + ' of size through ' + name + ' on ' + chain + ', and record the order reference.';
-    if (c.indexOf('payment') >= 0 || c.indexOf('card') >= 0) return 'Route $' + capital + ' of on-chain value through ' + name + ' on ' + chain + ' and retain the settlement record.';
-    if (c.indexOf('privacy') >= 0) return 'Make one $' + capital + ' privacy-preserving transfer through ' + name + ' on ' + chain + ' and keep the proof hash.';
-    if (c.indexOf('governance') >= 0 || c.indexOf('incentive') >= 0) return 'Connect the farm wallet to ' + name + ' on ' + chain + ', complete one eligible incentive action, and save the claim record.';
-    return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.';
+    if (c.indexOf('marketplace') >= 0 || c.indexOf('otc') >= 0) return 'List or fill $' + capital + ' of size via ' + name + ' on ' + chain + ', and note the order reference.';
+    if (c.indexOf('payment') >= 0 || c.indexOf('card') >= 0) return 'Send $' + capital + ' of on-chain value via ' + name + ' on ' + chain + ' and keep the settlement record.';
+    if (c.indexOf('privacy') >= 0) return 'Send one $' + capital + ' privacy-preserving transfer via ' + name + ' on ' + chain + ' and keep the proof hash.';
+    if (c.indexOf('governance') >= 0 || c.indexOf('incentive') >= 0) return 'Link the farm wallet to ' + name + ' on ' + chain + ', finish one eligible incentive action, and save the claim record.';
+    return 'Put $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and leave the position open.';
   }
   function renderStep(step) {
     var s = step.text + ' Cost: ' + step.cost + '. Time: ' + step.time + '.';
@@ -110,12 +110,12 @@
     var capital = stakeSize(p);
     var hold = holdWindow(p.age_days);
     return [
-      { text: 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.', cost: 'under $3 of gas for the first transaction', time: '5 minutes' },
+      { text: 'Open a fresh wallet holding only the funds you plan to farm, and keep its seed phrase offline.', cost: 'under $3 of gas for the first transaction', time: '5 minutes' },
       { text: actionText(p, capital, chain), cost: '$' + capital + ' of capital and about $' + (capital >= 150 ? 8 : 4) + ' of gas', time: '15 minutes to set up' },
-      { text: 'Make one qualifying action each week, such as a deposit, a borrow, a swap or a vote.', cost: 'about $2 of gas a week', time: '10 minutes a week' },
-      { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
-      { text: 'Record the wallet, dates, transaction hashes and position size in a local farm log before any withdrawal.', cost: 'nothing but the log', time: '10 minutes' },
-      { text: 'Review the position after each weekly action; unwind only from the protocol\'s own published interface and keep the exit record.', cost: 'no fee to check, and never pay to claim', time: '10 minutes' }
+      { text: 'Do one qualifying action each week, such as a deposit, a borrow, a swap or a vote.', cost: 'about $2 of gas a week', time: '10 minutes a week' },
+      { text: 'Keep the position open for at least ' + hold + ' days so the activity is counted in more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
+      { text: 'Write the wallet, dates, transaction hashes and position size into a local farm log before any withdrawal.', cost: 'nothing but the log', time: '10 minutes' },
+      { text: 'Check the position after each weekly action; unwind only through the protocol\'s own published interface and keep the exit record.', cost: 'no fee to check, and never pay to claim', time: '10 minutes' }
     ].map(renderStep);
   }
 
