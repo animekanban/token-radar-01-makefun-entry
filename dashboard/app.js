@@ -46,23 +46,32 @@
 
   function makeEl(tag, attrs) {
     var node = document.createElement(tag);
-    if (attrs) {
-      Object.keys(attrs).forEach(function (k) {
-        if (k === 'class') node.className = attrs[k];
-        else if (k === 'text') node.textContent = attrs[k];
-        else if (k === 'html') node.innerHTML = attrs[k];
-        else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), attrs[k]);
-        else if (attrs[k] !== null && attrs[k] !== undefined) node.setAttribute(k, attrs[k]);
-      });
-    }
-    for (var i = 2; i < arguments.length; i++) {
-      var child = arguments[i];
-      if (child === null || child === undefined) continue;
-      if (Array.isArray(child)) child.forEach(function (c) { if (c) node.appendChild(c); });
-      else if (typeof child === 'string') node.appendChild(document.createTextNode(child));
-      else node.appendChild(child);
-    }
+    applyAttrs(node, attrs);
+    appendKids(node, Array.prototype.slice.call(arguments, 2));
     return node;
+  }
+  function applyAttrs(node, attrs) {
+    if (!attrs) return;
+    for (var k in attrs) {
+      var v = attrs[k];
+      if (k === 'class') node.className = v;
+      else if (k === 'text') node.textContent = v;
+      else if (k === 'html') node.innerHTML = v;
+      else if (k.indexOf('on') === 0) node.addEventListener(k.slice(2), v);
+      else if (v !== null && v !== undefined) node.setAttribute(k, v);
+    }
+  }
+  function appendKids(node, kids) {
+    for (var i = 0; i < kids.length; i++) {
+      var kid = kids[i];
+      if (kid === null || kid === undefined) continue;
+      if (Array.isArray(kid)) {
+        for (var j = 0; j < kid.length; j++) {
+          if (kid[j]) node.appendChild(kid[j]);
+        }
+      } else if (typeof kid === 'string') node.appendChild(document.createTextNode(kid));
+      else node.appendChild(kid);
+    }
   }
 
   // The farm plan is the same derivation main.ts writes to board.json: category, chains, TVL and age
@@ -139,22 +148,27 @@
 
   function filteredRows() {
     var q = state.q.trim().toLowerCase();
-    return DATA.rows.filter(function (r) {
-      if (state.category !== 'all' && r.category !== state.category) return false;
-      if (!q) return true;
+    var out = [];
+    for (var i = 0; i < DATA.rows.length; i++) {
+      var r = DATA.rows[i];
+      if (state.category !== 'all' && r.category !== state.category) continue;
+      if (!q) { out.push(r); continue; }
       var hay = [r.name, r.slug, r.category, (r.chains || []).join(' ')].join(' ').toLowerCase();
-      return hay.indexOf(q) >= 0;
-    });
+      if (hay.indexOf(q) >= 0) out.push(r);
+    }
+    return out;
+  }
+  function sortKey(r) {
+    if (state.sort === 'name') return r.name.toLowerCase();
+    if (state.sort === 'tvl') return r.tvl_usd;
+    if (state.sort === 'growth') return r.change_7d === null ? -Infinity : r.change_7d;
+    if (state.sort === 'age') return r.age_days === null ? Infinity : r.age_days;
+    return r.implied_value_usd;
   }
   function orderedRows(list) {
-    var key = state.sort;
     return list.slice().sort(function (a, b) {
-      var av, bv;
-      if (key === 'name') { av = a.name.toLowerCase(); bv = b.name.toLowerCase(); }
-      else if (key === 'tvl') { av = a.tvl_usd; bv = b.tvl_usd; }
-      else if (key === 'growth') { av = a.change_7d === null ? -Infinity : a.change_7d; bv = b.change_7d === null ? -Infinity : b.change_7d; }
-      else if (key === 'age') { av = a.age_days === null ? Infinity : a.age_days; bv = b.age_days === null ? Infinity : b.age_days; }
-      else { av = a.implied_value_usd; bv = b.implied_value_usd; }
+      var av = sortKey(a);
+      var bv = sortKey(b);
       if (av < bv) return -state.dir;
       if (av > bv) return state.dir;
       return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
