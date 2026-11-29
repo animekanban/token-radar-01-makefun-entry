@@ -132,18 +132,24 @@
     var hash = window.location.hash.replace(/^#/, '');
     if (!hash) return;
     var params = new URLSearchParams(hash);
-    if (params.get('q')) state.q = params.get('q');
-    if (params.get('p')) state.selected = params.get('p');
-    if (params.get('category')) state.category = params.get('category');
+    var keys = ['q', 'p', 'category'];
+    for (var i = 0; i < keys.length; i++) {
+      var v = params.get(keys[i]);
+      if (v === null) continue;
+      if (keys[i] === 'q') state.q = v;
+      else if (keys[i] === 'p') state.selected = v;
+      else state.category = v;
+    }
   }
   function saveHash() {
     var params = new URLSearchParams();
-    if (state.q) params.set('q', state.q);
-    if (state.category !== 'all') params.set('category', state.category);
-    if (state.selected) params.set('p', state.selected);
+    var pairs = [['q', state.q], ['category', state.category === 'all' ? '' : state.category], ['p', state.selected]];
+    for (var i = 0; i < pairs.length; i++) {
+      if (pairs[i][1]) params.set(pairs[i][0], pairs[i][1]);
+    }
     var next = params.toString();
-    if (next) window.history.replaceState(null, '', '#' + next);
-    else window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    var target = next ? '#' + next : window.location.pathname + window.location.search;
+    window.history.replaceState(null, '', target);
   }
 
   function filteredRows() {
